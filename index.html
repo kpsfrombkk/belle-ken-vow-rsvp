@@ -250,6 +250,8 @@ body[data-screen="landing"] .site-header { display: none; }
 .l-deadline { margin: 0; }
 body[data-screen="landing"] .wrap { padding-bottom: 0; overflow-x: clip; }
 .landing2 { min-height: calc(100svh - var(--space-4)); }
+.l-decline { align-self: center; width: auto; min-height: 44px; font-size: 16px; margin-top: var(--space-2); }
+.l-decline-err { text-align: center; margin: 0; }
 .l-accept-wrap { --w: min(100vw, 480px); width: var(--w); height: calc(var(--w) * .5); margin: auto calc(50% - var(--w) / 2) 0; padding-top: var(--space-2); overflow: hidden; box-sizing: content-box; }
 .l-accept { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; aspect-ratio: 1; padding-top: 11%; border: 0; border-radius: 50%; background: linear-gradient(to bottom, #691010 0%, #691010 26%, #b4501f 38%, #ffeb7f 50%); color: var(--sky); cursor: pointer; }
 .l-accept-en { font: 500 24px/30px "than", var(--font-body); letter-spacing: .02em; }
@@ -390,6 +392,8 @@ h1[tabindex="-1"], h2[tabindex="-1"], legend[tabindex="-1"] { outline: none !imp
         <div class="l-grp"><p class="l-lab">Venue</p><a class="l-venue" id="lVenue" target="_blank" rel="noopener noreferrer"><span class="l-val l-caps">Baan Chok</span><span class="l-val">Baba Beach Club Hua Hin</span><span class="l-map">View Map</span></a></div>
       </div>
       <p class="sub l-deadline" id="deadlineNote"></p>
+      <button class="sm-btn sm-btn-quiet l-decline" type="button" id="declineBtn">Decline · ไม่สะดวกเข้าร่วม</button>
+      <p class="sm-field-err l-decline-err" id="declineErr" role="alert" hidden>ส่งคำตอบไม่สำเร็จ กรุณาลองอีกครั้ง</p>
       <div class="l-accept-wrap"><button class="l-accept" type="button" data-go="guests" aria-label="ตอบรับคำเชิญ / Accept"><span class="l-accept-en">Accept</span><span class="l-accept-th">ตอบรับคำเชิญ</span></button></div>
     </section>
 
@@ -454,6 +458,15 @@ h1[tabindex="-1"], h2[tabindex="-1"], legend[tabindex="-1"] { outline: none !imp
         <button class="sm-btn sm-btn-primary" id="saveDressBtn" type="button">บันทึกภาพ Dress Code (PNG)</button>
       </div>
       <div class="actions"><button class="sm-btn sm-btn-quiet" type="button" data-go="guests">แก้ไขคำตอบ</button></div>
+      <p class="t-tag">#BBKPCHASINGSUNSETS</p>
+    </section>
+
+    <!-- ===== SCREEN: decline ===== -->
+    <section class="screen stack center decline" id="s-decline" hidden aria-labelledby="t-decline">
+      <div id="declineArch" class="decline-arch" aria-hidden="true"></div>
+      <h2 class="d-lead" id="t-decline" tabindex="-1">We&rsquo;d love to catch up sometime<br>whenever your schedule frees up.</h2>
+      <p class="d-sub">We&rsquo;re sad you won&rsquo;t be there in person, though we&rsquo;ll be thinking of you! Let&rsquo;s catch up properly once everything calms down.</p>
+      <div class="actions"><button class="sm-btn sm-btn-quiet" type="button" data-go="landing">แก้ไขคำตอบ</button></div>
       <p class="t-tag">#BBKPCHASINGSUNSETS</p>
     </section>
 
@@ -536,7 +549,7 @@ function renderInvite(el) {
 if (CONFIG.deadlineTh) $('#deadlineNote').textContent = 'กรุณาตอบรับภายใน ' + CONFIG.deadlineTh;
 
 /* screens */
-const order = ['landing', 'guests', 'contact', 'review', 'thanks'];
+const order = ['landing', 'guests', 'contact', 'review', 'thanks', 'decline'];
 function show(name) {
   document.body.dataset.screen = name;
   order.forEach(n => $('#s-' + n).hidden = n !== name);
@@ -654,8 +667,24 @@ async function submitRsvp(payload) {
   } finally { clearTimeout(timer); }
 }
 
+function showDecline() {
+  const box = $('#declineArch');
+  if (!box.firstChild) {
+    const src = document.querySelector('#s-landing .arch-wrap');
+    if (src) {
+      const c = src.cloneNode(true); c.classList.add('no-title');
+      c.querySelectorAll('.arch-title').forEach(n => n.remove());
+      c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+      box.appendChild(c);
+    }
+  }
+  show('decline');
+  const v = box.querySelector('video');
+  if (v && !matchMedia('(prefers-reduced-motion: reduce)').matches) { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+}
 async function sendRsvp() {
-  const btn = $('#sendBtn'); btn.disabled = true; $('#submitErr').hidden = true;
+  const declining = state.attending === 'no', btn = declining ? $('#declineBtn') : $('#sendBtn'); btn.disabled = true; $('#submitErr').hidden = true; $('#declineErr').hidden = true;
+  if (declining) { state.phone = ''; state.line = ''; }
   const payload = { guest_code: state.code, attending: state.attending === 'yes', party_size: state.attending === 'yes' ? state.count + state.kids : 0, adults: state.attending === 'yes' ? state.count : 0, plus_one: state.attending === 'yes' && state.plusOne, children: state.attending === 'yes' ? state.kids : 0,
     guest_names: state.attending === 'yes' ? state.names : [], dietary: state.dietary, contact: { phone: state.phone, line_id: state.line }, note: state.note, submitted_at: new Date().toISOString(), submission_id: state.submissionId };
   try {
@@ -664,11 +693,13 @@ async function sendRsvp() {
     $('#thanksHead').textContent = yes ? '27.02.27' : 'ขอบคุณ';
     $('#thanksPre').hidden = !yes; $('#t-thanks').classList.toggle('is-decline', !yes); $('#dressBlock').hidden = !yes;
     $('#thanksMsg').hidden = yes; $('#thanksMsg').textContent = 'ขอบคุณที่แจ้งให้เรารู้ เราจะคิดถึงคุณในวันนั้น';
-    show('thanks');
-  } catch (e) { $('#submitErr').hidden = false; }
+    if (declining) showDecline(); else show('thanks');
+  } catch (e) { (declining ? $('#declineErr') : $('#submitErr')).hidden = false; }
   btn.disabled = false;
 }
-$('#sendBtn').addEventListener('click', sendRsvp);
+$('#sendBtn').addEventListener('click', () => { state.attending = 'yes'; sendRsvp(); });
+$('#declineBtn').addEventListener('click', () => { state.attending = 'no'; sendRsvp(); });
+$('#s-landing [data-go=guests]').addEventListener('click', () => { state.attending = 'yes'; });
 </script>
 <script>
 /* Reduced motion: keep the landing video still. */
