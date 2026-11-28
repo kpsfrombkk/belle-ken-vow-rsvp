@@ -252,12 +252,15 @@ body[data-screen="landing"] .wrap { padding-bottom: 0; overflow-x: clip; }
 .landing2 { min-height: calc(100svh - var(--space-4)); }
 .l-decline-err { text-align: center; margin: 0; }
 .l-accept-wrap { --w: min(100vw, 480px); width: var(--w); height: calc(var(--w) * .5); margin: auto calc(50% - var(--w) / 2) 0; padding-top: var(--space-2); overflow: hidden; box-sizing: content-box; }
-.l-accept { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; aspect-ratio: 1; padding-top: 11%; border: 0; border-radius: 50%; background: linear-gradient(to bottom, #691010 0%, #691010 26%, #b4501f 38%, #ffeb7f 50%); color: var(--sky); cursor: pointer; }
-.l-decline-text { align-self: center; background: transparent; border: 0; cursor: pointer; color: var(--burgundy); font: 400 16px/24px "than", var(--font-body); text-decoration: underline; text-underline-offset: 4px; padding: var(--space-3) var(--space-4) var(--space-5); }
+.l-accept { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; aspect-ratio: 1; padding-top: 7%; border: 0; border-radius: 50%; background: linear-gradient(to bottom, #691010 0%, #691010 26%, #b4501f 38%, #ffeb7f 50%); color: var(--sky); cursor: pointer; }
 .l-accept-en { font: 500 24px/30px "than", var(--font-body); letter-spacing: .02em; }
 .l-accept-th { font: 400 14px/20px "than", var(--font-body); opacity: .9; }
-.l-accept:hover { filter: brightness(1.08); }
-.l-accept:focus-visible { outline: 3px solid var(--focus); outline-offset: -8px; }
+.l-accept { position: relative; cursor: default; }
+.l-act { background: transparent; border: 0; padding: 4px 12px; cursor: pointer; font: inherit; color: inherit; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.l-act-accept { color: var(--sky); }
+.l-act-decline { position: absolute; left: 50%; top: 22.5%; transform: translateX(-50%); white-space: nowrap; color: var(--sky); font: 400 16px/24px "than", var(--font-body); text-decoration: underline; text-underline-offset: 4px; flex-direction: row; }
+.l-act:hover { opacity: .85; }
+.l-act:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
 @media (prefers-reduced-motion: no-preference) { .l-accept { transition: filter .2s; } }
 
 /* ===== Intro: full-screen sunset zooms out into the arch, then the details rise in ===== */
@@ -393,8 +396,10 @@ h1[tabindex="-1"], h2[tabindex="-1"], legend[tabindex="-1"] { outline: none !imp
       </div>
       <p class="sub l-deadline" id="deadlineNote"></p>
       <p class="sm-field-err l-decline-err" id="declineErr" role="alert" hidden>ส่งคำตอบไม่สำเร็จ กรุณาลองอีกครั้ง</p>
-      <div class="l-accept-wrap"><button class="l-accept" type="button" data-go="guests" aria-label="ตอบรับคำเชิญ / Accept"><span class="l-accept-en">Accept</span><span class="l-accept-th">ตอบรับคำเชิญ</span></button></div>
-      <button class="l-decline-text" type="button" id="declineBtn">Decline · ไม่สะดวกเข้าร่วม</button>
+      <div class="l-accept-wrap"><div class="l-accept">
+        <button class="l-act l-act-accept" type="button" data-go="guests" aria-label="ตอบรับคำเชิญ / Accept"><span class="l-accept-en">Accept</span><span class="l-accept-th">ตอบรับคำเชิญ</span></button>
+        <button class="l-act l-act-decline" type="button" id="declineBtn">Decline · ไม่สะดวกเข้าร่วม</button>
+      </div></div>
     </section>
 
     <!-- ===== SCREEN: guests ===== -->
