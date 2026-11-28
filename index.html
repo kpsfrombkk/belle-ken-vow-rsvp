@@ -250,10 +250,11 @@ body[data-screen="landing"] .site-header { display: none; }
 .l-deadline { margin: 0; }
 body[data-screen="landing"] .wrap { padding-bottom: 0; overflow-x: clip; }
 .landing2 { min-height: calc(100svh - var(--space-4)); }
-.l-decline { align-self: center; width: auto; min-height: 44px; font-size: 16px; margin-top: var(--space-2); }
 .l-decline-err { text-align: center; margin: 0; }
 .l-accept-wrap { --w: min(100vw, 480px); width: var(--w); height: calc(var(--w) * .5); margin: auto calc(50% - var(--w) / 2) 0; padding-top: var(--space-2); overflow: hidden; box-sizing: content-box; }
 .l-accept { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; aspect-ratio: 1; padding-top: 11%; border: 0; border-radius: 50%; background: linear-gradient(to bottom, #691010 0%, #691010 26%, #b4501f 38%, #ffeb7f 50%); color: var(--sky); cursor: pointer; }
+.l-accept.l-decline { background: transparent; border: 3px solid var(--burgundy); color: var(--burgundy); }
+.l-accept-wrap.l-decline-wrap { margin-top: 0; padding-top: 0; }
 .l-accept-en { font: 500 24px/30px "than", var(--font-body); letter-spacing: .02em; }
 .l-accept-th { font: 400 14px/20px "than", var(--font-body); opacity: .9; }
 .l-accept:hover { filter: brightness(1.08); }
@@ -392,9 +393,9 @@ h1[tabindex="-1"], h2[tabindex="-1"], legend[tabindex="-1"] { outline: none !imp
         <div class="l-grp"><p class="l-lab">Venue</p><a class="l-venue" id="lVenue" target="_blank" rel="noopener noreferrer"><span class="l-val l-caps">Baan Chok</span><span class="l-val">Baba Beach Club Hua Hin</span><span class="l-map">View Map</span></a></div>
       </div>
       <p class="sub l-deadline" id="deadlineNote"></p>
-      <button class="sm-btn sm-btn-quiet l-decline" type="button" id="declineBtn">Decline · ไม่สะดวกเข้าร่วม</button>
       <p class="sm-field-err l-decline-err" id="declineErr" role="alert" hidden>ส่งคำตอบไม่สำเร็จ กรุณาลองอีกครั้ง</p>
       <div class="l-accept-wrap"><button class="l-accept" type="button" data-go="guests" aria-label="ตอบรับคำเชิญ / Accept"><span class="l-accept-en">Accept</span><span class="l-accept-th">ตอบรับคำเชิญ</span></button></div>
+      <div class="l-accept-wrap l-decline-wrap"><button class="l-accept l-decline" type="button" id="declineBtn" aria-label="ไม่สะดวกเข้าร่วม / Decline"><span class="l-accept-en">Decline</span><span class="l-accept-th">ไม่สะดวกเข้าร่วม</span></button></div>
     </section>
 
     <!-- ===== SCREEN: guests ===== -->
