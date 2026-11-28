@@ -253,8 +253,7 @@ body[data-screen="landing"] .wrap { padding-bottom: 0; overflow-x: clip; }
 .l-decline-err { text-align: center; margin: 0; }
 .l-accept-wrap { --w: min(100vw, 480px); width: var(--w); height: calc(var(--w) * .5); margin: auto calc(50% - var(--w) / 2) 0; padding-top: var(--space-2); overflow: hidden; box-sizing: content-box; }
 .l-accept { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; aspect-ratio: 1; padding-top: 11%; border: 0; border-radius: 50%; background: linear-gradient(to bottom, #691010 0%, #691010 26%, #b4501f 38%, #ffeb7f 50%); color: var(--sky); cursor: pointer; }
-.l-accept.l-decline { background: transparent; border: 3px solid var(--burgundy); color: var(--burgundy); }
-.l-accept-wrap.l-decline-wrap { margin-top: 0; padding-top: 0; }
+.l-decline-text { align-self: center; background: transparent; border: 0; cursor: pointer; color: var(--burgundy); font: 400 16px/24px "than", var(--font-body); text-decoration: underline; text-underline-offset: 4px; padding: var(--space-3) var(--space-4) var(--space-5); }
 .l-accept-en { font: 500 24px/30px "than", var(--font-body); letter-spacing: .02em; }
 .l-accept-th { font: 400 14px/20px "than", var(--font-body); opacity: .9; }
 .l-accept:hover { filter: brightness(1.08); }
@@ -395,7 +394,7 @@ h1[tabindex="-1"], h2[tabindex="-1"], legend[tabindex="-1"] { outline: none !imp
       <p class="sub l-deadline" id="deadlineNote"></p>
       <p class="sm-field-err l-decline-err" id="declineErr" role="alert" hidden>ส่งคำตอบไม่สำเร็จ กรุณาลองอีกครั้ง</p>
       <div class="l-accept-wrap"><button class="l-accept" type="button" data-go="guests" aria-label="ตอบรับคำเชิญ / Accept"><span class="l-accept-en">Accept</span><span class="l-accept-th">ตอบรับคำเชิญ</span></button></div>
-      <div class="l-accept-wrap l-decline-wrap"><button class="l-accept l-decline" type="button" id="declineBtn" aria-label="ไม่สะดวกเข้าร่วม / Decline"><span class="l-accept-en">Decline</span><span class="l-accept-th">ไม่สะดวกเข้าร่วม</span></button></div>
+      <button class="l-decline-text" type="button" id="declineBtn">Decline · ไม่สะดวกเข้าร่วม</button>
     </section>
 
     <!-- ===== SCREEN: guests ===== -->
