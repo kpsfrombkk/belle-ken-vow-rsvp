@@ -667,7 +667,7 @@ async function submitRsvp(payload) {
     const res = await fetch(CONFIG.rsvpEndpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), signal: ctrl.signal });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const out = await res.json();
-    if (!out || out.ok !== true) throw new Error('Rejected');
+    if (!out || out.ok !== true) throw new Error('Rejected: ' + (out && out.error ? out.error : 'no detail'));
     return out;
   } finally { clearTimeout(timer); }
 }
@@ -699,7 +699,7 @@ async function sendRsvp() {
     $('#thanksPre').hidden = !yes; $('#t-thanks').classList.toggle('is-decline', !yes); $('#dressBlock').hidden = !yes;
     $('#thanksMsg').hidden = yes; $('#thanksMsg').textContent = 'ขอบคุณที่แจ้งให้เรารู้ เราจะคิดถึงคุณในวันนั้น';
     if (declining) showDecline(); else show('thanks');
-  } catch (e) { (declining ? $('#declineErr') : $('#submitErr')).hidden = false; }
+  } catch (e) { console.error('RSVP submit failed', e); const box = declining ? $('#declineErr') : $('#submitErr'); box.hidden = false; let d = box.querySelector('.err-detail'); if (!d) { d = document.createElement('small'); d.className = 'err-detail'; d.style.cssText = 'display:block;opacity:.7;margin-top:6px;font-size:12px;word-break:break-all'; (box.querySelector('.sm-notice-body') || box).appendChild(d); } d.textContent = '(' + (e && e.name ? e.name + ': ' : '') + (e && e.message ? e.message : e) + ')'; }
   btn.disabled = false;
 }
 $('#sendBtn').addEventListener('click', () => { state.attending = 'yes'; sendRsvp(); });
