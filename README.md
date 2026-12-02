@@ -8,7 +8,7 @@ Single-file, Thai-first bilingual RSVP site for the Vow Ceremony, Saturday 27 Fe
 
 ## Connect to Google Sheet
 1. Follow `apps-script/SETUP.md`, deploy as a Web app and copy the `/exec` URL.
-2. In `index.html` set `rsvpEndpoint: '<your /exec URL>'` in `CONFIG`.
+2. `rsvpEndpoint` in `CONFIG` (index.html) is set to the deployed Apps Script `/exec` URL.
 
 Until `rsvpEndpoint` is set the site runs in demo mode (answers stay in the browser only).
 
