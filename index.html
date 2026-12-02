@@ -699,7 +699,7 @@ async function sendRsvp() {
     $('#thanksPre').hidden = !yes; $('#t-thanks').classList.toggle('is-decline', !yes); $('#dressBlock').hidden = !yes;
     $('#thanksMsg').hidden = yes; $('#thanksMsg').textContent = 'ขอบคุณที่แจ้งให้เรารู้ เราจะคิดถึงคุณในวันนั้น';
     if (declining) showDecline(); else show('thanks');
-  } catch (e) { console.error('RSVP submit failed', e); const box = declining ? $('#declineErr') : $('#submitErr'); box.hidden = false; let d = box.querySelector('.err-detail'); if (!d) { d = document.createElement('small'); d.className = 'err-detail'; d.style.cssText = 'display:block;opacity:.7;margin-top:6px;font-size:12px;word-break:break-all'; (box.querySelector('.sm-notice-body') || box).appendChild(d); } d.textContent = '(' + (e && e.name ? e.name + ': ' : '') + (e && e.message ? e.message : e) + ')'; }
+  } catch (e) { console.error('RSVP submit failed', e); const box = declining ? $('#declineErr') : $('#submitErr'); box.hidden = false; let d = box.querySelector('.err-detail'); if (!d) { d = document.createElement('small'); d.className = 'err-detail'; d.style.cssText = 'display:block;opacity:.7;margin-top:6px;font-size:12px;word-break:break-all'; (box.querySelector('.sm-notice-body') || box).appendChild(d); } d.textContent = '(' + (e && e.name ? e.name + ': ' : '') + (e && e.message ? e.message : e) + ' · v3 · ' + String(CONFIG.rsvpEndpoint).slice(-14, -5) + ')'; }
   btn.disabled = false;
 }
 $('#sendBtn').addEventListener('click', () => { state.attending = 'yes'; sendRsvp(); });
