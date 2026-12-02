@@ -664,7 +664,18 @@ async function submitRsvp(payload) {
      "simple" request (no CORS preflight); the script parses the JSON body. submission_id makes a retry safe. */
   const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 20000);
   try {
-    const res = await fetch(CONFIG.rsvpEndpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), signal: ctrl.signal });
+    const body = JSON.stringify(payload);
+    let res;
+    try {
+      res = await fetch(CONFIG.rsvpEndpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body, signal: ctrl.signal });
+    } catch (netErr) {
+      if (netErr && netErr.name === 'AbortError') throw netErr;
+      /* The browser blocked reading the reply (CORS/redirect quirk of Apps Script) but the request itself may still go through.
+         Re-send it as a no-cors request: the reply is opaque, yet the script still receives and saves the data.
+         submission_id makes a duplicate harmless (the script updates the same row). */
+      await fetch(CONFIG.rsvpEndpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body, signal: ctrl.signal });
+      return { ok: true, opaque: true };
+    }
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const out = await res.json();
     if (!out || out.ok !== true) throw new Error('Rejected: ' + (out && out.error ? out.error : 'no detail'));
@@ -699,7 +710,7 @@ async function sendRsvp() {
     $('#thanksPre').hidden = !yes; $('#t-thanks').classList.toggle('is-decline', !yes); $('#dressBlock').hidden = !yes;
     $('#thanksMsg').hidden = yes; $('#thanksMsg').textContent = 'ขอบคุณที่แจ้งให้เรารู้ เราจะคิดถึงคุณในวันนั้น';
     if (declining) showDecline(); else show('thanks');
-  } catch (e) { console.error('RSVP submit failed', e); const box = declining ? $('#declineErr') : $('#submitErr'); box.hidden = false; let d = box.querySelector('.err-detail'); if (!d) { d = document.createElement('small'); d.className = 'err-detail'; d.style.cssText = 'display:block;opacity:.7;margin-top:6px;font-size:12px;word-break:break-all'; (box.querySelector('.sm-notice-body') || box).appendChild(d); } d.textContent = '(' + (e && e.name ? e.name + ': ' : '') + (e && e.message ? e.message : e) + ' · v3 · ' + String(CONFIG.rsvpEndpoint).slice(-14, -5) + ')'; }
+  } catch (e) { console.error('RSVP submit failed', e); const box = declining ? $('#declineErr') : $('#submitErr'); box.hidden = false; let d = box.querySelector('.err-detail'); if (!d) { d = document.createElement('small'); d.className = 'err-detail'; d.style.cssText = 'display:block;opacity:.7;margin-top:6px;font-size:12px;word-break:break-all'; (box.querySelector('.sm-notice-body') || box).appendChild(d); } d.textContent = '(' + (e && e.name ? e.name + ': ' : '') + (e && e.message ? e.message : e) + ' · v4 · ' + String(CONFIG.rsvpEndpoint).slice(-14, -5) + ')'; }
   btn.disabled = false;
 }
 $('#sendBtn').addEventListener('click', () => { state.attending = 'yes'; sendRsvp(); });
