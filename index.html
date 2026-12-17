@@ -660,7 +660,7 @@ function renderKidNames() {
 $('#kidDec').onclick = () => { state.kids--; renderKids(); renderKidNames(); };
 $('#kidInc').onclick = () => { state.kids++; renderKids(); renderKidNames(); };
 renderKids(); renderKidNames();
-function renderNanny() { $('#nannyCount').textContent = state.nannyCount; $('#nannyDec').disabled = state.nannyCount <= 1; $('#nannyInc').disabled = state.nannyCount >= 4; $('#nannyStepper').hidden = !state.nanny; }
+function renderNanny() { $('#nannyCount').textContent = state.nannyCount; $('#nannyDec').disabled = state.nannyCount <= 1; $('#nannyInc').disabled = state.nannyCount >= 2; $('#nannyStepper').hidden = !state.nanny; }
 document.querySelectorAll('input[name=nanny]').forEach(r => r.addEventListener('change', () => { if (r.checked) { state.nanny = r.value === 'yes'; if (state.nanny && state.nannyCount < 1) state.nannyCount = 1; renderNanny(); } }));
 $('#nannyDec').onclick = () => { state.nannyCount--; renderNanny(); };
 $('#nannyInc').onclick = () => { state.nannyCount++; renderNanny(); };
