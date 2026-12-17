@@ -249,6 +249,9 @@ body[data-screen="landing"] .site-header { display: none; }
 .l-map { margin-top: 8px; font: 500 clamp(16px, 5vw, 20px)/1.3 "than", var(--font-body); letter-spacing: .04em; border-bottom: 1px solid var(--burgundy); padding-bottom: 2px; }
 .l-deadline { margin: 0; text-align: center; color: var(--burgundy); font: italic 400 clamp(16px, 4.8vw, 19px)/1.45 "than", Georgia, serif; }
 .l-sched { margin: 0; }
+.t-tag-top { margin: 0 0 var(--space-2); }
+#s-guests .sm-input::placeholder { color: rgba(255, 255, 255, .38); font-style: normal; }
+#kidNames:empty { display: none; }
 .l-deadline strong { font-weight: 700; }
 .l-sched-sub { font-size: .9em; opacity: .9; }
 body[data-screen="landing"] .wrap { padding-bottom: 0; overflow-x: clip; }
@@ -408,10 +411,10 @@ h1[tabindex="-1"], h2[tabindex="-1"], legend[tabindex="-1"] { outline: none !imp
     <section class="screen stack" id="s-guests" hidden aria-labelledby="t-guests">
       <p class="eyebrow progress">Step 1 of 2</p>
       <p class="sub" id="greet"></p>
-      <h2 class="display-md" id="t-guests">ผู้เข้าร่วม</h2>
+      <h2 class="t-tag t-tag-top" id="t-guests" tabindex="-1">#BBKPCHASINGSUNSETS</h2>
       <form class="stack" id="f-guests" novalidate>
         <fieldset class="sm-choice-group" id="plusGroup">
-          <legend class="sm-choice-legend" id="t-plus">มี Plus 1 มาด้วยไหม</legend>
+          <legend class="sm-choice-legend sr-only" id="t-plus">มี Plus 1 มาด้วยไหม</legend>
           <label class="sm-choice sm-choice-on"><input class="sm-choice-input" type="radio" name="plus" value="no" checked><span class="sm-choice-dot" aria-hidden="true"></span><span class="sm-choice-text"><span class="sm-choice-label">มาท่านเดียว</span><span class="sm-choice-desc">Just me</span></span></label>
           <label class="sm-choice"><input class="sm-choice-input" type="radio" name="plus" value="yes"><span class="sm-choice-dot" aria-hidden="true"></span><span class="sm-choice-text"><span class="sm-choice-label">มี Plus 1 มาด้วย</span><span class="sm-choice-desc">With a plus one · ผู้ใหญ่สูงสุด 2 ท่าน</span></span></label>
         </fieldset>
@@ -422,6 +425,20 @@ h1[tabindex="-1"], h2[tabindex="-1"], legend[tabindex="-1"] { outline: none !imp
             <button type="button" class="sm-stepper-btn" id="kidDec" aria-label="ลดจำนวนเด็ก"><svg class="sm-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button>
             <output class="sm-stepper-value" id="kidCount" aria-live="polite">0</output>
             <button type="button" class="sm-stepper-btn" id="kidInc" aria-label="เพิ่มจำนวนเด็ก"><svg class="sm-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
+          </div>
+        </div>
+        <div class="guest-block" id="kidNames"></div>
+        <fieldset class="sm-choice-group" id="nannyGroup">
+          <legend class="sm-choice-legend">มีพี่เลี้ยงมาด้วยไหม</legend>
+          <label class="sm-choice sm-choice-on"><input class="sm-choice-input" type="radio" name="nanny" value="no" checked><span class="sm-choice-dot" aria-hidden="true"></span><span class="sm-choice-text"><span class="sm-choice-label">ไม่มี</span></span></label>
+          <label class="sm-choice"><input class="sm-choice-input" type="radio" name="nanny" value="yes"><span class="sm-choice-dot" aria-hidden="true"></span><span class="sm-choice-text"><span class="sm-choice-label">มี</span></span></label>
+        </fieldset>
+        <div class="sm-stepper" id="nannyStepper" role="group" aria-labelledby="nannyLabel" hidden>
+          <div class="sm-stepper-text"><span class="sm-field-label" id="nannyLabel">มีพี่เลี้ยงมาด้วยกี่คน</span></div>
+          <div class="sm-stepper-ctl">
+            <button type="button" class="sm-stepper-btn" id="nannyDec" aria-label="ลดจำนวนพี่เลี้ยง"><svg class="sm-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+            <output class="sm-stepper-value" id="nannyCount" aria-live="polite">1</output>
+            <button type="button" class="sm-stepper-btn" id="nannyInc" aria-label="เพิ่มจำนวนพี่เลี้ยง"><svg class="sm-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
           </div>
         </div>
         <div class="sm-field"><label class="sm-field-label" for="note">ฝากข้อความถึงแบวและเคน <span class="sub">(ไม่บังคับ)</span></label><textarea class="sm-input sm-input-multi" id="note" rows="4" maxlength="500"></textarea></div>
@@ -514,7 +531,7 @@ const DEMO_GUESTS = { DEMO01: { name: 'คุณสมชาย ใจดี', m
 
 /* ============================================================ */
 const $ = (s, r = document) => r.querySelector(s);
-const state = { submissionId: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2), code: null, guestName: '', maxParty: CONFIG.maxPartyDefault, attending: 'yes', count: 1, plusOne: false, kids: 0, names: [], dietary: [], note: '', phone: '', line: '' };
+const state = { submissionId: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2), code: null, guestName: '', maxParty: CONFIG.maxPartyDefault, attending: 'yes', count: 1, plusOne: false, kids: 0, kidInfo: [], nanny: false, nannyCount: 1, names: [], dietary: [], note: '', phone: '', line: '' };
 const TBC = 'จะแจ้งให้ทราบ';
 
 
@@ -608,16 +625,32 @@ function renderNames() {
   box.innerHTML = '';
   for (let i = 0; i < state.count; i++) {
     const id = 'gn' + i, wrap = document.createElement('div'); wrap.className = 'sm-field'; wrap.id = 'w-' + id;
-    wrap.innerHTML = '<label class="sm-field-label" for="' + id + '">' + (i === 0 ? 'ชื่อ-นามสกุลของคุณ' : 'ชื่อ-นามสกุล Plus 1') + ' <span class="sm-req" aria-hidden="true">*</span></label><input class="sm-input" id="' + id + '" type="text" autocomplete="' + (i ? 'off' : 'name') + '"><p class="sm-field-err" id="e-' + id + '" role="alert" hidden></p>';
+    const ph = i === 0 ? 'ตัวอย่าง: พริมาภา ประจวบเหมาะ (แบว)' : 'ตัวอย่าง: ไพน์ทวี ศิลปวาณิชย์ (เคน)';
+    wrap.innerHTML = '<label class="sm-field-label" for="' + id + '">' + (i === 0 ? 'ชื่อ-นามสกุล (ชื่อเล่น)' : 'ชื่อ-นามสกุล Plus 1 (ชื่อเล่น)') + ' <span class="sm-req" aria-hidden="true">*</span></label><input class="sm-input" id="' + id + '" type="text" placeholder="' + ph + '" autocomplete="' + (i ? 'off' : 'name') + '"><p class="sm-field-err" id="e-' + id + '" role="alert" hidden></p>';
     box.append(wrap);
     wrap.querySelector('input').value = old[i] !== undefined ? old[i] : (i === 0 ? state.guestName.replace(/^คุณ/, '') : '');
   }
 }
 document.querySelectorAll('input[name=plus]').forEach(r => r.addEventListener('change', () => { if (r.checked) { state.plusOne = r.value === 'yes'; state.count = state.plusOne ? 2 : 1; renderNames(); } }));
 function renderKids() { $('#kidCount').textContent = state.kids; $('#kidDec').disabled = state.kids <= 0; $('#kidInc').disabled = state.kids >= CONFIG.maxChildren; }
-$('#kidDec').onclick = () => { state.kids--; renderKids(); };
-$('#kidInc').onclick = () => { state.kids++; renderKids(); };
-renderKids();
+function renderKidNames() {
+  const box = $('#kidNames'), old = [...box.querySelectorAll('input')].map(i => i.value);
+  box.innerHTML = '';
+  for (let i = 0; i < state.kids; i++) {
+    const id = 'kn' + i, wrap = document.createElement('div'); wrap.className = 'sm-field'; wrap.id = 'w-' + id;
+    wrap.innerHTML = '<label class="sm-field-label" for="' + id + '">' + (state.kids > 1 ? 'เด็กคนที่ ' + (i + 1) + ': ' : 'เด็ก: ') + 'ชื่อเล่น อายุ <span class="sm-req" aria-hidden="true">*</span></label><input class="sm-input" id="' + id + '" type="text" maxlength="60" placeholder="ตัวอย่าง: น้องมะลิ 5 ขวบ" autocomplete="off"><p class="sm-field-err" id="e-' + id + '" role="alert" hidden></p>';
+    box.append(wrap);
+    wrap.querySelector('input').value = old[i] !== undefined ? old[i] : (state.kidInfo[i] || '');
+  }
+}
+$('#kidDec').onclick = () => { state.kids--; renderKids(); renderKidNames(); };
+$('#kidInc').onclick = () => { state.kids++; renderKids(); renderKidNames(); };
+renderKids(); renderKidNames();
+function renderNanny() { $('#nannyCount').textContent = state.nannyCount; $('#nannyDec').disabled = state.nannyCount <= 1; $('#nannyInc').disabled = state.nannyCount >= 4; $('#nannyStepper').hidden = !state.nanny; }
+document.querySelectorAll('input[name=nanny]').forEach(r => r.addEventListener('change', () => { if (r.checked) { state.nanny = r.value === 'yes'; if (state.nanny && state.nannyCount < 1) state.nannyCount = 1; renderNanny(); } }));
+$('#nannyDec').onclick = () => { state.nannyCount--; renderNanny(); };
+$('#nannyInc').onclick = () => { state.nannyCount++; renderNanny(); };
+renderNanny();
 renderNames();
 onSubmit('#f-guests', () => {
   let ok = true, first = null;
@@ -627,7 +660,14 @@ onSubmit('#f-guests', () => {
     setErr('e-gn' + i, v ? '' : 'กรอกชื่อ-นามสกุลของผู้เข้าร่วม', 'w-gn' + i);
     if (!v) { ok = false; first = first || $('#gn' + i); }
   }
+  const kidInfo = [];
+  for (let i = 0; i < state.kids; i++) {
+    const v = $('#kn' + i).value.trim(); kidInfo.push(v);
+    setErr('e-kn' + i, v ? '' : 'กรอกชื่อเล่นและอายุของเด็ก', 'w-kn' + i);
+    if (!v) { ok = false; first = first || $('#kn' + i); }
+  }
   if (!ok) { first.focus(); return; }
+  state.kidInfo = kidInfo;
   state.names = names; state.note = $('#note').value.trim();
   show('contact');
 });
@@ -645,7 +685,8 @@ function renderReview() {
   const rows = [];
   {
     rows.push([state.count === 2 ? 'ผู้ใหญ่ (2)' : 'ผู้เข้าร่วม', state.names.join(', ')]);
-    rows.push(['เด็กที่มาด้วย', state.kids ? state.kids + ' คน' : 'ไม่มี']);
+    rows.push(['เด็กที่มาด้วย', state.kids ? state.kidInfo.join(', ') : 'ไม่มี']);
+    rows.push(['พี่เลี้ยง', state.nanny ? state.nannyCount + ' คน' : 'ไม่มี']);
     if (state.note) rows.push(['ข้อความถึงเรา', state.note]);
   }
   rows.push(['เบอร์โทร', state.phone.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3')]);
@@ -702,7 +743,7 @@ async function sendRsvp() {
   const declining = state.attending === 'no', btn = declining ? $('#declineBtn') : $('#sendBtn'); btn.disabled = true; $('#submitErr').hidden = true; $('#declineErr').hidden = true;
   if (declining) { state.phone = ''; state.line = ''; }
   const payload = { guest_code: state.code, attending: state.attending === 'yes', party_size: state.attending === 'yes' ? state.count + state.kids : 0, adults: state.attending === 'yes' ? state.count : 0, plus_one: state.attending === 'yes' && state.plusOne, children: state.attending === 'yes' ? state.kids : 0,
-    guest_names: state.attending === 'yes' ? state.names : [], dietary: state.dietary, contact: { phone: state.phone, line_id: state.line }, note: state.note, submitted_at: new Date().toISOString(), submission_id: state.submissionId };
+    guest_names: state.attending === 'yes' ? state.names : [], children_info: state.attending === 'yes' ? state.kidInfo : [], nannies: state.attending === 'yes' && state.nanny ? state.nannyCount : 0, dietary: state.dietary, contact: { phone: state.phone, line_id: state.line }, note: state.note, submitted_at: new Date().toISOString(), submission_id: state.submissionId };
   try {
     await submitRsvp(payload);
     const yes = state.attending === 'yes', who = state.names[0] || state.guestName;

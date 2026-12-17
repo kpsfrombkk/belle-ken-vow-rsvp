@@ -12,7 +12,7 @@ const TZ = 'Asia/Bangkok';
 
 const HEADERS = [
   'Submitted at', 'Submission ID', 'Guest code', 'Attending', 'Adults', 'Plus one', 'Children',
-  'Total party', 'Guest 1', 'Guest 2 (plus one)', 'Dietary', 'Phone', 'LINE ID', 'Note'
+  'Total party', 'Guest 1', 'Guest 2 (plus one)', 'Dietary', 'Phone', 'LINE ID', 'Note', 'Children (nickname, age)', 'Nannies'
 ];
 // Columns kept as plain text so phone numbers keep their leading 0 and nothing is read as a formula.
 const TEXT_COLS = [1, 2, 3, 9, 10, 11, 12, 13, 14];
@@ -35,6 +35,9 @@ function sheet_() {
     sh.getRange(1, 1, 1, HEADERS.length).setNumberFormat('@');
     sh.setColumnWidths(1, 2, 150); sh.setColumnWidth(14, 280);
     sh.getRange(2, 4, sh.getMaxRows() - 1, 1).setDataValidation(null);
+  }
+  if (sh.getLastColumn() < HEADERS.length) { // sheet created by an older version: add the new header cells
+    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold').setBackground('#691010').setFontColor('#ffffff');
   }
   return sh;
 }
@@ -61,7 +64,9 @@ function doPost(e) {
       attending ? Number(d.party_size) || 0 : 0,
       clean_(names[0]), clean_(names[1]),
       clean_(Array.isArray(d.dietary) ? d.dietary.join(', ') : d.dietary),
-      clean_(c.phone), clean_(c.line_id), clean_(d.note)
+      clean_(c.phone), clean_(c.line_id), clean_(d.note),
+      attending ? clean_(Array.isArray(d.children_info) ? d.children_info.join(', ') : '') : '',
+      attending ? (Number(d.nannies) || 0) : 0
     ];
     // Same submission_id again (a retry, or the guest used "edit answer") updates its row instead of adding one.
     let target = 0;
