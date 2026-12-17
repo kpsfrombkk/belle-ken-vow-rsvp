@@ -16,7 +16,7 @@
 ถ้าแก้โค้ด Apps Script ภายหลัง ต้อง **Deploy → Manage deployments → Edit → New version** ไม่งั้นเว็บยังใช้โค้ดเดิม
 
 ## คอลัมน์ในแท็บ RSVP
-Submitted at · Submission ID · Guest code · Attending · Adults · Plus one · Children · Total party · Guest 1 · Guest 2 (plus one) · Dietary · Phone · LINE ID · Note
+Submitted at · Submission ID · Guest code · Attending · Adults · Plus one · Children · Total party · Guest 1 · Guest 2 (plus one) · Dietary · Phone · Email · Note
 
 - แขกกด "แก้ไขคำตอบ" แล้วส่งใหม่ ระบบจะ **อัปเดตแถวเดิม** (ใช้ Submission ID เดียวกัน) ไม่เพิ่มแถวซ้ำ
 - เบอร์โทรเก็บเป็นข้อความ เลข 0 ตัวหน้าไม่หาย และข้อความที่ขึ้นต้นด้วย `=` จะไม่ถูกอ่านเป็นสูตร

@@ -452,7 +452,7 @@ h1[tabindex="-1"], h2[tabindex="-1"], legend[tabindex="-1"] { outline: none !imp
       <h2 class="display-md" id="t-contact">ข้อมูลติดต่อ</h2>
       <form class="stack" id="f-contact" novalidate>
         <div class="sm-field" id="w-phone"><label class="sm-field-label" for="phone">เบอร์โทรศัพท์ <span class="sm-req" aria-hidden="true">*</span></label><input class="sm-input" id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="081 234 5678"><p class="sm-field-err" id="e-phone" role="alert" hidden></p></div>
-        <div class="sm-field"><label class="sm-field-label" for="line">LINE ID <span class="sub">(ไม่บังคับ)</span></label><input class="sm-input" id="line" type="text" autocomplete="off"></div>
+        <div class="sm-field" id="w-email"><label class="sm-field-label" for="email">อีเมล <span class="sm-req" aria-hidden="true">*</span></label><input class="sm-input" id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@example.com"><p class="sm-field-err" id="e-email" role="alert" hidden></p></div>
         <div class="actions"><button class="sm-btn sm-btn-primary" type="button" data-submit>ทบทวนคำตอบ</button><button class="sm-btn sm-btn-quiet" type="button" data-go="back-contact">ย้อนกลับ</button></div>
       </form>
     </section>
@@ -531,7 +531,7 @@ const DEMO_GUESTS = { DEMO01: { name: 'คุณสมชาย ใจดี', m
 
 /* ============================================================ */
 const $ = (s, r = document) => r.querySelector(s);
-const state = { submissionId: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2), code: null, guestName: '', maxParty: CONFIG.maxPartyDefault, attending: 'yes', count: 1, plusOne: false, kids: 0, kidInfo: [], nanny: false, nannyCount: 1, names: [], dietary: [], note: '', phone: '', line: '' };
+const state = { submissionId: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2), code: null, guestName: '', maxParty: CONFIG.maxPartyDefault, attending: 'yes', count: 1, plusOne: false, kids: 0, kidInfo: [], nanny: false, nannyCount: 1, names: [], dietary: [], note: '', phone: '', email: '' };
 const TBC = 'จะแจ้งให้ทราบ';
 
 
@@ -691,7 +691,10 @@ onSubmit('#f-contact', () => {
   const digits = $('#phone').value.replace(/\D/g, '');
   if (digits.length !== 10) { setErr('e-phone', 'กรอกเบอร์โทร 10 หลัก เช่น 081 234 5678', 'w-phone'); $('#phone').focus(); return; }
   setErr('e-phone', '', 'w-phone');
-  state.phone = digits; state.line = $('#line').value.trim(); renderReview(); show('review');
+  const em = $('#email').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { setErr('e-email', 'กรอกอีเมลให้ถูกต้อง เช่น name@example.com', 'w-email'); $('#email').focus(); return; }
+  setErr('e-email', '', 'w-email');
+  state.phone = digits; state.email = em; renderReview(); show('review');
 });
 
 /* review */
@@ -704,7 +707,7 @@ function renderReview() {
     if (state.note) rows.push(['ข้อความถึงเรา', state.note]);
   }
   rows.push(['เบอร์โทร', state.phone.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3')]);
-  if (state.line) rows.push(['LINE ID', state.line]);
+  rows.push(['อีเมล', state.email]);
   const dl = $('#reviewList'); dl.innerHTML = '';
   rows.forEach(([k, v]) => { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; dl.append(dt, dd); });
 }
@@ -755,9 +758,9 @@ function showDecline() {
 }
 async function sendRsvp() {
   const declining = state.attending === 'no', btn = declining ? $('#declineBtn') : $('#sendBtn'); btn.disabled = true; $('#submitErr').hidden = true; $('#declineErr').hidden = true;
-  if (declining) { state.phone = ''; state.line = ''; }
+  if (declining) { state.phone = ''; state.email = ''; }
   const payload = { guest_code: state.code, attending: state.attending === 'yes', party_size: state.attending === 'yes' ? state.count + state.kids : 0, adults: state.attending === 'yes' ? state.count : 0, plus_one: state.attending === 'yes' && state.plusOne, children: state.attending === 'yes' ? state.kids : 0,
-    guest_names: state.attending === 'yes' ? state.names : [], children_info: state.attending === 'yes' ? state.kidInfo : [], nannies: state.attending === 'yes' && state.nanny ? state.nannyCount : 0, dietary: state.dietary, contact: { phone: state.phone, line_id: state.line }, note: state.note, submitted_at: new Date().toISOString(), submission_id: state.submissionId };
+    guest_names: state.attending === 'yes' ? state.names : [], children_info: state.attending === 'yes' ? state.kidInfo : [], nannies: state.attending === 'yes' && state.nanny ? state.nannyCount : 0, dietary: state.dietary, contact: { phone: state.phone, email: state.email }, note: state.note, submitted_at: new Date().toISOString(), submission_id: state.submissionId };
   try {
     await submitRsvp(payload);
     const yes = state.attending === 'yes', who = state.names[0] || state.guestName;
