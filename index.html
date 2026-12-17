@@ -892,6 +892,15 @@ $('#s-landing [data-go=guests]').addEventListener('click', () => { state.attendi
   document.addEventListener('keydown', e => { if (e.key === 'Escape') modal.hidden = true; });
   window.__buildInvite = build; window.__buildDress = buildDress;
 })();
+/* Autoplay fallback: iOS Low Power Mode / data-saver blocks autoplay until the first touch. Retry on first gesture. */
+(function(){
+  const vids = () => [...document.querySelectorAll('video.arch-video')];
+  const go = () => vids().forEach(v => { if (v.paused && v.offsetParent !== null) { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); } });
+  ['touchstart','touchend','pointerdown','click','scroll','keydown'].forEach(ev => addEventListener(ev, go, { passive: true }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) go(); });
+  addEventListener('load', () => { go(); setTimeout(go, 600); });
+  vids().forEach(v => v.addEventListener('loadeddata', go));
+})();
 </script>
 </body>
 </html>
